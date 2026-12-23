@@ -11,14 +11,14 @@ var TEXTES = {
     "Više ne želi razgovarati s tobom",
     "Samo što nije prekinula poziv",
     "Ne vjeruje ti",
-    "Ne zna želi li ti odgovoriti",
+    "Nije sigurna želi li odgovoriti",
     "Sluša te",
     "Počinje ti vjerovati",
     "Vjeruje ti",
     "Povjerava ti se",
     "Stvarno ti vjeruje"
   ],
-  "trustInitial": "Ne zna želi li ti odgovoriti",
+  "trustInitial": "Nije sigurna želi li odgovoriti",
   "penseeLabel": "💭 {Leo|Lea} razmišlja…",
   "choiceHint": "Što će {Leo|Lea} odgovoriti?",
   "choiceHintCrise": "Kako će {Leo|Lea} reagirati?",
@@ -42,7 +42,7 @@ var TEXTES = {
       "type": "r"
     },
     {
-      "t": "Znam, skoro nikad nismo ni {pričali|pričale}.\nAli Klara mi je često pričala o tebi.\nVeć danima je ne mogu dobiti, a nema je ni u školskom dvorištu.\nJesi li se čula s njom?",
+      "t": "Znam, skoro nikad nismo ni {pričali|pričale}.\nAli Klara mi je često pričala o tebi.\nVeć danima je ne mogu dobiti, a nema je ni na školskom dvorištu.\nJesi li se čula s njom?",
       "type": "s"
     },
     {
@@ -109,7 +109,7 @@ var TEXTES = {
         },
         {
           "l": "C",
-          "t": "{Zabrinut|Zabrinuta} sam. Već danima ne mogu spavati otkad je nema.",
+          "t": "{Zabrinut|Zabrinuta} sam. Otkad je nestala, više ne mogu spavati.",
           "e": 1,
           "p": "{Rekao|Rekla} sam joj kako se osjećam, a da ništa nisam {tražio|tražila} od nje. Možda mi može vjerovati."
         }
