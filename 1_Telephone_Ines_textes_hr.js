@@ -129,13 +129,13 @@ var TEXTES = {
         },
         {
           "l": "B",
-          "t": "Ne baš dobro. Ali u zadnje vrijeme sam {čuo|čula} neke stvari o njoj.",
+          "t": "Ne znam je baš dobro. Ali u zadnje vrijeme sam {čuo|čula} neke stvari o njoj.",
           "e": -1,
           "p": "Ajme. Ispadam kao netko tko je došao tračati."
         },
         {
           "l": "C",
-          "t": "Manje se viđamo otkad više nismo u istom razredu.",
+          "t": "Znam je otprije, ali manje se viđamo otkad više nismo u istom razredu.",
           "e": 0,
           "p": "To je istina, ali ne objašnjava zašto mi toliko znači."
         }
