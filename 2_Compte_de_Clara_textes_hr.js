@@ -1162,11 +1162,11 @@ var photoData = [
     "comments": [
       {
         "user": "ines_l",
-        "text": "koji si dio došla"
+        "text": "I, dokle si stigla?"
       },
       {
         "user": "sarah.girard",
-        "text": "posudiš mi ga kad završiš"
+        "text": "Posudiš mi je kad završiš?"
       }
     ]
   },

@@ -14,7 +14,7 @@ var WA_DATA = {
     "Marina": "#f472b6"
   },
   "banner": {
-    "strong": "Edukativna vježba o elektroničkom vršnjačkom nasilju",
+    "strong": "Edukativna igra o elektroničkom vršnjačkom nasilju",
     "tail": ", izrađena u obrazovne svrhe – svi likovi i poruke su izmišljeni."
   },
   "warning": {
