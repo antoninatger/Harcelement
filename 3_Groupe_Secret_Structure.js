@@ -27,6 +27,7 @@ function init() {
   document.getElementById('wa-name').textContent    = WA_DATA.group.name;
   document.getElementById('wa-members').textContent = WA_DATA.group.subtitle;
   document.getElementById('back-nav').addEventListener('click', function () {
+    sauverPosition();
     window.location.href = WA_DATA.navigation.prev.url;
   });
 
@@ -67,7 +68,11 @@ function init() {
   var saved = null;
   try { saved = sessionStorage.getItem('harcelement_wa_state'); } catch (e) {}
   if (saved !== null) {
-    try { sessionStorage.removeItem('harcelement_wa_state'); } catch (e) {}
+    try {
+      sessionStorage.removeItem('harcelement_wa_state');
+      revueAuRetour = sessionStorage.getItem('harcelement_wa_revue') === '1';
+      sessionStorage.removeItem('harcelement_wa_revue');
+    } catch (e) {}
     document.getElementById('code-gate').style.display = 'none';
     document.getElementById('warning-overlay').style.display = 'none';
     // Ni l'introduction ni la consigne ne se rejouent au retour.
@@ -99,7 +104,19 @@ function fastForwardTo(targetIndex) {
   }
 
   msgIndex = targetIndex;
+  lectureDemarree = true;
   scrollChat();
+  // Conversation déjà terminée : on revient au bilan, ou à la relecture si le
+  // joueur était parti chercher un compte depuis la relecture.
+  var finie = false;
+  for (var j = 0; j < targetIndex && j < WA_DATA.messages.length; j++) {
+    if (WA_DATA.messages[j].type === 'end') { finie = true; break; }
+  }
+  if (finie) {
+    if (revueAuRetour) entrerRevue(); else showEndState();
+    return;
+  }
+  majGuide();
   processNext();
 }
 
@@ -125,7 +142,105 @@ function initComptes() {
   document.getElementById('cb-note').textContent  = C.cardNote;
   document.getElementById('cb-see').textContent   = C.cardSee;
   document.getElementById('cb-close').textContent = C.cardClose;
+  creerGuide();
   majComptes();
+}
+
+// ── Consigne toujours visible (sous le compteur) ─────────────────────────────
+// Une ligne dit ce qu'il faut faire maintenant ; un appui sur le compteur
+// déplie la liste des six comptes (trouvés, nommés mais pas cliqués, inconnus).
+function creerGuide() {
+  var tr = document.getElementById('comptes-tracker');
+  if (!tr || document.getElementById('guide-ligne')) return;
+  stylesRevue();
+  var st = document.createElement('style');
+  st.textContent =
+    '#comptes-tracker{cursor:pointer;}' +
+    '#comptes-tracker .c-chev{margin-left:2px;opacity:.7;transition:transform .2s;font-size:.7rem;}' +
+    '#comptes-tracker.ouvert .c-chev{transform:rotate(180deg);}' +
+    '#guide-ligne{padding:6px 12px;font-size:.78rem;line-height:1.35;color:#ffd166;background:#1d1a0e;' +
+      'border-bottom:1px solid var(--wa-border,#2a3942);}' +
+    '#guide-ligne.cliquable{cursor:pointer;}' +
+    '#guide-ligne.fini{color:#4dcc70;background:transparent;}' +
+    '#guide-panneau{display:none;margin:0;padding:6px 14px 8px;font-size:.78rem;background:var(--wa-header,#202c33);' +
+      'border-bottom:1px solid var(--wa-border,#2a3942);}' +
+    '#guide-panneau.ouvert{display:block;}' +
+    '#guide-panneau li{list-style:none;padding:2px 0;color:#d1d7db;}' +
+    '#guide-panneau li.ok{color:#4dcc70;}' +
+    '#guide-panneau li.vu{color:#ffd166;}' +
+    '#guide-panneau li.inconnu{color:#8696a0;}' +
+    '.mention.attente-cible{animation:revuePulse 1.2s ease-in-out infinite;border-radius:4px;}' +
+    '.mention.trouve.attente-cible{animation:none;}' +
+    '.eq-later{margin-left:8px;background:none;border:1px solid #8696a0;color:#d1d7db;border-radius:18px;' +
+      'padding:9px 14px;font-size:.78rem;cursor:pointer;}';
+  document.head.appendChild(st);
+
+  var chev = document.createElement('span');
+  chev.className = 'c-chev';
+  chev.textContent = '▾';
+  tr.appendChild(chev);
+
+  var ligne = document.createElement('div');
+  ligne.id = 'guide-ligne';
+  var pan = document.createElement('ul');
+  pan.id = 'guide-panneau';
+  tr.parentNode.insertBefore(ligne, tr.nextSibling);
+  tr.parentNode.insertBefore(pan, ligne.nextSibling);
+
+  tr.addEventListener('click', function () {
+    var ouvert = pan.classList.toggle('ouvert');
+    tr.classList.toggle('ouvert', ouvert);
+  });
+}
+
+function cibleAttente() {
+  if (attente === 'enquete') return document.querySelector('#messages-container .eq-btn');
+  return document.querySelector('#messages-container .mention[data-compte]:not(.trouve)');
+}
+
+function majGuide() {
+  var C = WA_DATA.comptes;
+  var ligne = document.getElementById('guide-ligne');
+  if (!C || !ligne) return;
+  var total = C.liste.length;
+  var n = Object.keys(comptesTrouves).length;
+  var mention = document.querySelector('#messages-container .mention[data-compte]:not(.trouve)');
+  var eq = document.querySelector('#messages-container .eq-btn');
+  var finEcran = document.getElementById('end-state').classList.contains('active');
+  var txt, cible = null, action = null;
+  if (n >= total) {
+    txt = libelle('guideFini', '✓ All accounts unmasked.');
+  } else if (finEcran) {
+    txt = libelle('guideRevoir', '👉 Some accounts are missing: tap here to go back to the conversation.');
+    action = entrerRevue;
+  } else if (mention) {
+    txt = libelle('guideClic', '👉 Tap {h} in the conversation to see who is behind it.').replace('{h}', mention.textContent);
+    cible = mention;
+  } else if (eq) {
+    txt = libelle('guideEnquete', "👉 One account is never named: tap 🔎 to track it down on Clara's Instaclasse.");
+    cible = eq;
+  } else {
+    txt = libelle('guideAttente', '👉 As soon as an @account is named, tap it.');
+  }
+  ligne.textContent = txt;
+  ligne.classList.toggle('fini', n >= total);
+  ligne.classList.toggle('cliquable', !!(cible || action));
+  ligne.onclick = action || (cible ? function () { signaler(cible); } : null);
+
+  var pan = document.getElementById('guide-panneau');
+  if (!pan) return;
+  pan.innerHTML = C.liste.map(function (e) {
+    if (comptesTrouves[e.handle]) {
+      return '<li class="ok">✓ @' + esc(e.handle) + ' → <strong>' + esc(comptesTrouves[e.handle]) + '</strong></li>';
+    }
+    if (e.enquete) {
+      return eq ? '<li class="vu">🔎 ' + esc(libelle('panneauEnquete', 'to track down on the Instaclasse')) + '</li>'
+                : '<li class="inconnu">? ' + esc(libelle('panneauInconnu', 'not named yet')) + '</li>';
+    }
+    var vu = document.querySelector('#messages-container .mention[data-handle="' + e.handle + '"]');
+    return vu ? '<li class="vu">@' + esc(e.handle) + ' → ?</li>'
+              : '<li class="inconnu">? ' + esc(libelle('panneauInconnu', 'not named yet')) + '</li>';
+  }).join('');
 }
 
 function majComptes() {
@@ -140,8 +255,9 @@ function majComptes() {
   tr.querySelector('.c-fill').style.width = (n / total * 100) + '%';
   document.querySelectorAll('.mention').forEach(function (m) {
     var h = m.dataset.handle;
-    if (h && comptesTrouves[h]) m.classList.add('trouve');
+    if (h && comptesTrouves[h]) { m.classList.add('trouve'); m.classList.remove('attente-cible'); }
   });
+  majGuide();
 }
 
 function ouvrirCompte(handle) {
@@ -153,6 +269,12 @@ function ouvrirCompte(handle) {
   document.getElementById('cb-qui').textContent = qui;
   document.getElementById('compte-overlay').style.display = 'flex';
   majComptes();
+  if (attente === 'mention' && !document.querySelector('#messages-container .mention[data-compte]:not(.trouve)')) {
+    attente = null;
+    // La conversation reprend dès que la carte est refermée (même si la souris
+    // est restée sur la conversation, ce qui met sinon en pause).
+    reprendreApresCarte = true;
+  }
 }
 
 // ── Enquête : un compte jamais nommé, à retrouver sur l'Instaclasse ────────
@@ -171,6 +293,19 @@ function appendEnquete(m, instant) {
       try { sessionStorage.setItem('rc_enquete', m.key); } catch (e) {}
       goToCompte();
     });
+    // En direct, la lecture attend : on cherche maintenant, ou plus tard.
+    if (!instant) {
+      var plusTard = document.createElement('button');
+      plusTard.type = 'button';
+      plusTard.className = 'eq-later';
+      plusTard.textContent = libelle('enqueteLater', 'Later');
+      plusTard.addEventListener('click', function () {
+        plusTard.remove();
+        if (attente === 'enquete') attente = null;
+        if (waitingTap) advance();
+      });
+      el.appendChild(plusTard);
+    }
   }
   container.appendChild(el);
 }
@@ -180,11 +315,94 @@ function appendEnquete(m, instant) {
 function goToCompte() {
   // Sans try/catch, un stockage tiers bloque faisait echouer la navigation
   // elle-meme : cliquer une @mention ne faisait plus rien du tout.
+  lectureDemarree = true;
+  sauverPosition();
+  window.location.href = WA_DATA.navigation.prev.url;
+}
+
+// Retour Instaclasse -> groupe : on reprend là où on était, sans repasser les
+// messages (retour de testeur du 12/11). Valable pour les @comptes, l'enquête,
+// la flèche de l'en-tête et le bouton de l'écran de fin.
+var lectureDemarree = false, modeRevue = false, revueAuRetour = false;
+// Consigne visible (retour de testeur du 12/11) : la lecture attend que le
+// joueur clique un @compte qui vient d'être nommé ('mention'), ou qu'il
+// choisisse quoi faire de l'enquête ('enquete').
+var attente = null, guideMontre = false, reprendreApresCarte = false;
+function sauverPosition() {
+  if (!lectureDemarree) return;
   try {
     sessionStorage.setItem('harcelement_wa_state', String(msgIndex));
     sessionStorage.setItem('harcelement_wa_from', '1');
+    if (modeRevue) sessionStorage.setItem('harcelement_wa_revue', '1');
+    else sessionStorage.removeItem('harcelement_wa_revue');
   } catch (e) {}
-  window.location.href = WA_DATA.navigation.prev.url;
+}
+
+// ── Relecture après la fin : retrouver les comptes manquants ─────────────────
+// L'écran de fin masque la conversation. S'il manque des comptes, un bouton la
+// réaffiche (comptes toujours cliquables) ; une barre en bas ramène au bilan.
+function libelle(cle, defaut) { return (typeof UI !== 'undefined' && UI[cle]) || defaut; }
+
+function stylesRevue() {
+  if (document.getElementById('revue-styles')) return;
+  var st = document.createElement('style');
+  st.id = 'revue-styles';
+  st.textContent =
+    '#end-revoir{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:10px;' +
+      'background:#2a2410;border:1px solid #d4b464;color:#ffd166;font-weight:700;font-size:.9rem;cursor:pointer;text-align:center;}' +
+    '#end-revoir:hover{background:#3a3214;}' +
+    '#revue-bar{display:none;flex-direction:column;gap:6px;padding:8px 10px;background:var(--wa-header,#202c33);' +
+      'border-top:1px solid var(--wa-border,#2a3942);}' +
+    '#revue-bar .rv-aide{font-size:.78rem;color:#ffd166;text-align:center;}' +
+    '#revue-bar button{padding:10px;border-radius:8px;border:none;background:var(--wa-green,#00a884);color:#fff;font-weight:700;cursor:pointer;}' +
+    '.revue-cible{animation:revuePulse 1.2s ease-in-out 4;border-radius:4px;}' +
+    '@keyframes revuePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}50%{box-shadow:0 0 0 4px rgba(255,209,102,.7)}}';
+  document.head.appendChild(st);
+}
+
+function barreRevue() {
+  var bar = document.getElementById('revue-bar');
+  if (bar) return bar;
+  stylesRevue();
+  bar = document.createElement('div');
+  bar.id = 'revue-bar';
+  bar.innerHTML = '<div class="rv-aide"></div><button type="button"></button>';
+  bar.querySelector('.rv-aide').textContent = libelle('revueAide', 'Tap the @accounts that are not unmasked yet.');
+  bar.querySelector('button').textContent = libelle('revueBilan', 'See the summary →');
+  bar.querySelector('button').addEventListener('click', quitterRevue);
+  var ca = document.getElementById('chat-area');
+  ca.parentNode.insertBefore(bar, ca.nextSibling);
+  return bar;
+}
+
+// Fait clignoter un élément de la conversation et l'amène sous les yeux.
+function signaler(el) {
+  if (!el) return;
+  stylesRevue();
+  document.querySelectorAll('.revue-cible').forEach(function (x) { x.classList.remove('revue-cible'); });
+  void el.offsetWidth;
+  el.classList.add('revue-cible');
+  el.scrollIntoView({ block: 'center' });
+}
+
+function entrerRevue() {
+  modeRevue = true;
+  cacherPensee();
+  document.getElementById('end-state').classList.remove('active');
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('chat-area').style.display = '';
+  barreRevue().style.display = 'flex';
+  // Amène sous les yeux le premier compte encore inconnu.
+  var cible = document.querySelector('#messages-container .mention[data-compte]:not(.trouve), #messages-container .eq-btn');
+  if (cible) signaler(cible); else scrollChat();
+  if (typeof majGuide === 'function') majGuide();
+}
+
+function quitterRevue() {
+  modeRevue = false;
+  var bar = document.getElementById('revue-bar');
+  if (bar) bar.style.display = 'none';
+  showEndState();
 }
 
 // ── Moteur de lecture automatique ─────────────────────────────────────────
@@ -193,6 +411,7 @@ var msgIndex = 0;
 var autoTimer = null, autoPaused = false, fastMode = false;
 
 function startPlay() {
+  lectureDemarree = true;
   document.getElementById('start-screen').style.display = 'none';
   var sep = document.createElement('div');
   sep.className = 'date-sep';
@@ -214,6 +433,7 @@ function processNext() {
     return;
   }
   if (msg.type === 'enquete') {
+    if (!comptesTrouves[msg.handle]) attente = 'enquete';
     appendEnquete(msg, false);
     scrollChat();
     montrerPensee(msg.text);
@@ -254,6 +474,18 @@ function processNext() {
       appendPostCard(msg.sender, false);
     } else {
       appendMessage(msg.sender, msg.text, msg.time, false);
+      var row = document.getElementById('messages-container').lastElementChild;
+      var nouvelle = row && row.querySelector('.mention[data-compte]:not(.trouve)');
+      if (nouvelle) {
+        attente = 'mention';
+        nouvelle.classList.add('attente-cible');
+        stylesRevue();
+        if (!guideMontre) {
+          guideMontre = true;
+          montrerPensee(libelle('guideMention', 'An anonymous account was just named: {h}. I tap it to see who is behind it.')
+            .replace('{h}', nouvelle.textContent));
+        }
+      }
     }
     scrollChat();
     dernierTexte = msg.text || '';
@@ -287,6 +519,7 @@ var waitingTap = false;
 
 function awaitTap() {
   waitingTap = true;
+  majGuide();
   var f = document.querySelector('.wa-input-field');
   if (f) f.placeholder = UI.tapHint || '▼';
   document.getElementById('wa-input').classList.add('tap-wait');
@@ -304,6 +537,7 @@ function awaitTap() {
 function scheduleAutoAdvance() {
   clearTimeout(autoTimer);
   if (autoPaused) return;
+  if (attente) return;
   var n = (dernierTexte || '').length;
   // Rythme revu le 5 novembre (retour d'Anton : on appuyait sur ⏩ à chaque
   // fois). Par défaut : ~1,3 s pour un message court, 3 s au plus pour un
@@ -336,6 +570,7 @@ function onTap(e) {
   if (!waitingTap) return;
   // Les @mentions, la carte Instaclasse et les boutons gardent leur propre rôle.
   if (e.target.closest('.mention, .ig-card-btn, button, a')) return;
+  if (attente) { signaler(cibleAttente()); return; }
   advance();
 }
 
@@ -647,12 +882,32 @@ function showEndState() {
     pz.style.display = 'block';
   }
 
+  // Comptes manquants : proposer de relire la conversation.
+  var manquants = C ? C.liste.length - Object.keys(comptesTrouves).length : 0;
+  var rv = document.getElementById('end-revoir');
+  if (manquants > 0) {
+    if (!rv) {
+      stylesRevue();
+      rv = document.createElement('button');
+      rv.type = 'button';
+      rv.id = 'end-revoir';
+      rv.addEventListener('click', entrerRevue);
+      // En haut de l'écran de fin, pour qu'on le voie sans faire défiler.
+      end.insertBefore(rv, end.firstChild);
+    }
+    rv.textContent = libelle('revoirConvo', '🔎 Go back to the conversation to find the missing accounts');
+    rv.style.display = 'block';
+  } else if (rv) {
+    rv.style.display = 'none';
+  }
+
   document.getElementById('end-prev').textContent = WA_DATA.navigation.prev.label;
   document.getElementById('end-prev').href        = WA_DATA.navigation.prev.url;
   document.getElementById('end-next').textContent = WA_DATA.navigation.next.label;
   document.getElementById('end-next').href        = WA_DATA.navigation.next.url;
 
   end.classList.add('active');
+  majGuide();
 }
 
 // ── Event listeners statiques ─────────────────────────────────────────────
@@ -668,8 +923,14 @@ document.getElementById('messages-container').addEventListener('click', function
   if (c) { ouvrirCompte(c.dataset.handle); return; }
   if (e.target.closest('[data-goto-compte]')) goToCompte();
 });
+// Bouton « Instaclasse » de l'écran de fin : au retour, on retrouve le bilan.
+document.getElementById('end-prev').addEventListener('click', sauverPosition);
 document.getElementById('cb-close').addEventListener('click', function () {
   document.getElementById('compte-overlay').style.display = 'none';
+  if (reprendreApresCarte) {
+    reprendreApresCarte = false;
+    if (waitingTap && !attente) advance();
+  }
 });
 document.getElementById('cb-see').addEventListener('click', function (e) {
   e.preventDefault();

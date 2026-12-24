@@ -296,5 +296,17 @@ var UI = {
   wrong: "✗ Pas tout à fait.",
   tapHint: "Appuie pour accélérer",
   penseeLabel: "💭 Léo se dit…",
-  inputPlaceholder: "Message…"
+  inputPlaceholder: "Message…",
+  revoirConvo: "🔎 Revoir la conversation pour trouver les comptes manquants",
+  revueAide: "Appuie sur les @comptes pas encore démasqués.",
+  revueBilan: "Voir le bilan →",
+  guideAttente: "👉 Dès qu'un @compte est nommé, clique dessus.",
+  guideClic: "👉 Clique sur {h} dans la conversation pour voir qui se cache derrière.",
+  guideEnquete: "👉 Un compte n'est jamais nommé : clique sur 🔎 pour le retrouver sur l'Instaclasse de Clara.",
+  guideRevoir: "👉 Il manque des comptes : clique ici pour revoir la conversation.",
+  guideFini: "✓ Tous les comptes sont démasqués.",
+  guideMention: "Un compte anonyme vient d'être nommé : {h}. Je clique dessus pour voir qui se cache derrière.",
+  enqueteLater: "Plus tard",
+  panneauInconnu: "pas encore nommé",
+  panneauEnquete: "à retrouver sur l'Instaclasse"
 };

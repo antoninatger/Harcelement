@@ -638,5 +638,17 @@ var UI = {
   "wrong": "✗ Nije baš tako.",
   "tapHint": "Pritisni za ubrzavanje",
   "penseeLabel": "💭 {Leo|Lea} razmišlja…",
-  "inputPlaceholder": "Poruka"
+  "inputPlaceholder": "Poruka",
+  "revoirConvo": "🔎 Vrati se na razgovor i pronađi preostale račune",
+  "revueAide": "Klikni na @račune koji još nisu razotkriveni.",
+  "revueBilan": "Pogledaj sažetak →",
+  "guideAttente": "👉 Čim se spomene neki @račun, klikni na njega.",
+  "guideClic": "👉 Klikni na {h} u razgovoru da vidiš tko se krije iza njega.",
+  "guideEnquete": "👉 Jedan se račun nikad ne spominje: klikni na 🔎 da ga pronađeš na Klarinu profilu na Storigramu.",
+  "guideRevoir": "👉 Nedostaju još neki računi: klikni ovdje da se vratiš na razgovor.",
+  "guideFini": "✓ Svi su računi razotkriveni.",
+  "guideMention": "Upravo je spomenut anonimni račun: {h}. Kliknut ću na njega da vidim tko se krije iza njega.",
+  "enqueteLater": "Kasnije",
+  "panneauInconnu": "još nije spomenut",
+  "panneauEnquete": "pronađi ga na Storigramu"
 };
