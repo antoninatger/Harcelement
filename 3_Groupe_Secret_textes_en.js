@@ -274,5 +274,17 @@ var UI = {
   wrong: "✗ Not quite.",
   tapHint: "Tap to speed up",
   penseeLabel: "💭 Léo thinks…",
-  inputPlaceholder: "Message…"
+  inputPlaceholder: "Message…",
+  revoirConvo: "🔎 Go back to the conversation to find the missing accounts",
+  revueAide: "Tap the @accounts that are not unmasked yet.",
+  revueBilan: "See the summary →",
+  guideAttente: "👉 As soon as an @account is named, tap it.",
+  guideClic: "👉 Tap {h} in the conversation to see who is behind it.",
+  guideEnquete: "👉 One account is never named: tap 🔎 to track it down on Clara's Instaclasse.",
+  guideRevoir: "👉 Some accounts are missing: tap here to go back to the conversation.",
+  guideFini: "✓ All accounts unmasked.",
+  guideMention: "An anonymous account was just named: {h}. I tap it to see who is behind it.",
+  enqueteLater: "Later",
+  panneauInconnu: "not named yet",
+  panneauEnquete: "to track down on the Instaclasse"
 };
